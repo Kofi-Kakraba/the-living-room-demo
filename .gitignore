@@ -35,3 +35,6 @@ reference/
 
 # Local handoff archive (not part of the site)
 public/*.zip
+
+# Local demo bundle (served from public/, not committed)
+public/the-living-room-demo.zip

@@ -68,7 +68,10 @@ Baseline `npm run build` passes. Dev server runs on port 12000 (work host work-1
 ## Still to do
 - Catalog/offerings content (what The Living Room actually prints, prices) — needs client input.
 - Order flow: turn a finished studio mockup into an order the owner fulfils.
-- Branding: accent colour/logo (current template palette is plaster/bone/ink; old build used orange).
+- Print areas for sample graphics are percentage estimates; confirm production placement and size per garment with the client.
+- The shop sample rotation is deterministic by product id; add a per-product sample design if the client wants fixed assignments.
+- The seeded sample graphics are brand SVGs; replace them with the client’s real print library in Settings → Sample graphics.
+- Branding: official logo file still optional; palette is now warm espresso/terracotta/cream.
 - Push a branch to GitHub (needs valid GH_PAT; OAuth token expired).
 - 2026-12-14: Integrated The Living Room logo as a vector recreation (chat images aren't saved
   to disk). `src/components/BrandMark.tsx` (currentColor SVG: doorway + floor sweep) used in
@@ -97,3 +100,28 @@ Baseline `npm run build` passes. Dev server runs on port 12000 (work host work-1
   document titles, login/setup, order/settings copy, catalog loading text, not-found, demo seed
   footer, media notes). Wordmark no longer special-cases the old "STILL" name. The dashboard
   sidebar renders the brand as a stacked lockup ("THE LIVING" / "ROOM" / "STUDIO").
+
+## Print-studio brand skin (Dec 2026)
+- Warm print-atelier palette: espresso #15110d, cream #f7efe3, terracotta #e08a5b, ochre #d8a24a; `.theme-tool` applied to storefront routes only via `Layout`.
+- Type: Fraunces Variable (`font-display`) for display/wordmark; Archivo for UI/body. Wordmark is "The Living *Room*" (italic terracotta last word).
+- `HomePage`: `PrintHero` (mockup card, Front/Back toggle, warm swatches, "Made in Accra" stamp, Grain), `ShowcaseMarquee` ("Printed in Accra. Worn everywhere." + live counter), `HowItWorks` (3 steps), `CustomizeGrid`, `ReadyMade`, `Faq`, `PrintCta`.
+- Inner pages (`/shop`, `/products/:slug`, `/info`, `/checkout`) use `font-display` headings and terracotta primary CTAs.
+- Studio: `src/studio/studio-dark.css` layered over the ported `studio.css`; `StudioPage` uses `tlr-editor-page tlr-dark`. Dark chrome, warm cream stage, terracotta controls; canvas text defaults to Archivo + terracotta. The studio no longer imports Google Fonts.
+- Demo admin/dashboard remains light (owner tool); an optional dark pass is pending.
+- Motion: marquee rows, floating hero card, reveal-on-scroll; respects `prefers-reduced-motion`.
+
+
+## Sample graphics + printed shop (Dec 2026)
+- `SampleGraphic` (id/name/src) is stored in `settings.home.sampleGraphics`; the seed is `src/catalog/local/sample-graphics.ts`, assets in `public/graphics/*.svg`.
+- Studio: the left `Graphics` tab lists the sample library and uploaded artwork; clicking calls `placeArtwork(src)`. The right `Design` panel holds name, side, text, upload, adjust and actions. The centre canvas is wrapped in `.stage-frame`; styles in `studio-dark.css`.
+- Shop: `SampleGraphicOverlay` prints a deterministic graphic on `ProductCard` fronts, the product-page front slide and cut-out frames in `ShowcaseMarquee`; print areas live in `src/catalog/sample-designs.ts`.
+- Admin: Settings → Sample graphics accepts PNG/JPG/WebP/SVG, uploads through `uploadFile("editorial")`, and saves the array into the public `home` settings JSONB. `admin_save_settings` persists it and `storefront_catalog` returns it; the demo uses the same page.
+- No new product photos are required; the overlay sits on the existing cut-outs. Refine print areas when the client supplies production placement.
+
+
+## Hero canvas, storefront pieces and owner controls (Dec 2026)
+- `PrintHero` now shows the real studio canvas: photographic tee master, first sample graphic, framed stage, Front/Back and "Open the studio" instead of the reference mockup card.
+- Studio Garment tab starts with "Shop pieces" from `activeProducts(catalog)`; selecting one shows that product's front/back photo in the stage, sets the request label and colorway. `?product=<slug>` opens with that piece selected. `composeMockup` draws the product `<img>` as well as the garment master.
+- Placed artwork can be removed with Delete/Backspace, "Remove selected artwork" in Graphics, "Delete selected" in Design, or "Clear <side> design".
+- Sample library adds seven Christ-centred designs: God over everything, Jesus is the real deal, Faith over fear, Grace wins, Jesus loves you, Rooted in Christ, Chosen. The shop rotation includes them.
+- Admin Settings → Sample graphics supports rename (inline name input), replace image, remove and add; the array is the public `settings.home.sampleGraphics`.

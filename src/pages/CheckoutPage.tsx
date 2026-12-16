@@ -35,7 +35,7 @@ export default function CheckoutPage() {
     return (
       <Shell>
         <p className="label text-muted-foreground">Checkout</p>
-        <h1 className="type-wide mt-4 max-w-[20ch] text-[clamp(2rem,4vw,3rem)] font-extralight leading-tight">{availability.reason === "demo" ? "This is a preview of the store." : "Checkout isn’t open yet."}</h1>
+        <h1 className="font-display mt-4 max-w-[20ch] text-[clamp(2rem,4vw,3rem)] font-semibold leading-tight">{availability.reason === "demo" ? "This is a preview of the store." : "Checkout isn’t open yet."}</h1>
         <p className="mt-6 max-w-[52ch] text-[15px] leading-relaxed text-muted-foreground">
           {availability.reason === "demo"
             ? "Ordering is turned off in the demo. Connect the store to Supabase to take real orders; your bag is kept in this browser in the meantime."
@@ -49,7 +49,7 @@ export default function CheckoutPage() {
   if (lines.length === 0) {
     return (
       <Shell>
-        <h1 className="type-wide text-[clamp(2rem,4vw,3rem)] font-extralight">Your bag is empty.</h1>
+        <h1 className="font-display text-[clamp(2rem,4vw,3rem)] font-semibold">Your bag is empty.</h1>
         <Link to="/shop" className="label link-draw mt-8 inline-block py-1">Browse all pieces</Link>
       </Shell>
     );
@@ -102,7 +102,7 @@ export default function CheckoutPage() {
         <div className="flex flex-col gap-12">
           <div className="flex flex-col gap-3">
             <p className="label text-muted-foreground">Checkout</p>
-            <h1 className="type-wide text-[clamp(2rem,4vw,3.25rem)] font-extralight leading-none tracking-[-0.02em]">Your order</h1>
+            <h1 className="font-display text-[clamp(2rem,4vw,3.25rem)] font-semibold leading-none tracking-[-0.02em]">Your order</h1>
           </div>
 
           <Section title="Contact">
@@ -172,7 +172,7 @@ export default function CheckoutPage() {
               <Turnstile ref={verifier} />
               <div aria-live="assertive">{problem && <p className="border-l-2 border-foreground pl-3 text-[13px] leading-relaxed">{problem}</p>}</div>
             </div>
-            <button type="submit" disabled={placing} className="flex h-13 items-center justify-between bg-foreground px-5 text-[13px] font-medium tracking-[0.06em] text-background transition-opacity disabled:opacity-60">
+            <button type="submit" disabled={placing} className="flex h-13 items-center justify-between bg-accent px-5 text-[13px] font-medium tracking-[0.06em] text-[#1a0f0a] transition-opacity disabled:opacity-60">
               <span>{placing ? "Placing order…" : "Place order"}</span>
               <span className="tabular font-light">{formatPrice(catalog, subtotal + shipping)}</span>
             </button>

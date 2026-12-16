@@ -1,0 +1,7 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="400" height="400" viewBox="0 0 400 400">
+  <rect x="35" y="70" width="330" height="260" rx="26" fill="#f7efe3" stroke="#15110d" stroke-width="8"/>
+  <text x="200" y="160" text-anchor="middle" font-family="Arial Black, Arial, sans-serif" font-size="52" letter-spacing="3" fill="#15110d">JESUS</text>
+  <text x="200" y="200" text-anchor="middle" font-family="Arial, Helvetica, sans-serif" font-size="18" letter-spacing="6" fill="#e08a5b">IS THE</text>
+  <text x="200" y="258" text-anchor="middle" font-family="Arial Black, Arial, sans-serif" font-size="38" letter-spacing="2" fill="#15110d">REAL DEAL</text>
+  <path d="M200 278v28M188 292h24" stroke="#e08a5b" stroke-width="5" stroke-linecap="round"/>
+</svg>

@@ -41,7 +41,7 @@ export function BagDrawer() {
 
         {bag.lines.length === 0 ? (
           <div className="flex flex-1 flex-col items-start justify-center gap-6 px-6">
-            <p className="type-wide text-2xl font-extralight">Your bag is empty.</p>
+            <p className="font-display text-2xl font-semibold">Your bag is empty.</p>
             <Link to="/shop" onClick={close} className="label link-draw py-1">
               Browse all pieces
             </Link>
@@ -103,12 +103,12 @@ export function BagDrawer() {
               </div>
               <p className="mt-1 text-[13px] text-muted-foreground">{shipping === 0 ? "Shipping is included." : `Shipping ${formatPrice(catalog, shipping)}, added at checkout.`}</p>
               {checkout.open ? (
-                <Link to="/checkout" onClick={close} className="mt-5 flex h-13 w-full items-center justify-center bg-foreground text-[13px] font-medium tracking-[0.06em] text-background transition-opacity hover:opacity-90">
+                <Link to="/checkout" onClick={close} className="mt-5 flex h-13 w-full items-center justify-center bg-accent text-[13px] font-medium tracking-[0.06em] text-[#1a0f0a] transition-opacity hover:opacity-90">
                   Checkout
                 </Link>
               ) : (
                 <>
-                  <button type="button" disabled aria-describedby="checkout-note" className="mt-5 flex h-13 w-full cursor-not-allowed items-center justify-center bg-foreground text-[13px] font-medium tracking-[0.06em] text-background opacity-40">
+                  <button type="button" disabled aria-describedby="checkout-note" className="mt-5 flex h-13 w-full cursor-not-allowed items-center justify-center bg-accent text-[13px] font-medium tracking-[0.06em] text-[#1a0f0a] opacity-40">
                     Checkout
                   </button>
                   <p id="checkout-note" className="mt-3 text-[12px] leading-relaxed text-muted-foreground">

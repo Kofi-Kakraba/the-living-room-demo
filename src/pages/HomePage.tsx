@@ -1,19 +1,25 @@
 import { useCatalog } from "@/catalog/CatalogProvider";
 import { useDocumentTitle } from "@/lib/hooks";
-import { FeaturedCollection } from "@/sections/FeaturedCollection";
-import { Lookbook } from "@/sections/Lookbook";
-import { RailHero } from "@/sections/RailHero";
-import { Statement } from "@/sections/Statement";
+import { CustomizeGrid } from "@/sections/CustomizeGrid";
+import { Faq } from "@/sections/Faq";
+import { HowItWorks } from "@/sections/HowItWorks";
+import { PrintCta } from "@/sections/PrintCta";
+import { PrintHero } from "@/sections/PrintHero";
+import { ReadyMade } from "@/sections/ReadyMade";
+import { ShowcaseMarquee } from "@/sections/ShowcaseMarquee";
 
 export default function HomePage() {
   const { settings } = useCatalog();
-  useDocumentTitle(`${settings.name} — ${settings.rail.eyebrow}`);
+  useDocumentTitle(`${settings.name} — Custom printing & ready-made apparel`);
   return (
     <>
-      <RailHero />
-      <Statement />
-      <FeaturedCollection />
-      <Lookbook />
+      <PrintHero />
+      <ShowcaseMarquee />
+      <HowItWorks />
+      <CustomizeGrid />
+      <ReadyMade />
+      <Faq />
+      <PrintCta />
     </>
   );
 }

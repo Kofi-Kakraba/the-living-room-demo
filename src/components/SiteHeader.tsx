@@ -7,10 +7,10 @@ import { BrandMark } from "./BrandMark";
 import { Wordmark } from "./Wordmark";
 
 const NAV = [
+  { label: "Customize", to: "/studio" },
   { label: "Shop", to: "/shop" },
-  { label: "Studio", to: "/studio" },
-  { label: "Collection", to: "/#collection" },
-  { label: "Lookbook", to: "/#lookbook" },
+  { label: "How it works", to: "/#how-it-works" },
+  { label: "FAQ", to: "/#faq" },
 ];
 
 export function SiteHeader() {
@@ -55,12 +55,18 @@ export function SiteHeader() {
 
         <Link to="/" className="justify-self-center px-2 py-2 text-[13px] sm:text-sm" aria-label={`${catalog.settings.name}, home`}>
           <span className="inline-flex items-center gap-2.5">
-            <BrandMark className="h-5 w-auto shrink-0" />
+            <BrandMark className="h-5 w-auto shrink-0 text-accent" />
             <Wordmark name={catalog.settings.name} />
           </span>
         </Link>
 
         <div className="flex items-center gap-5 justify-self-end lg:gap-8">
+          <Link
+            to="/studio"
+            className="hidden items-center gap-1.5 rounded-full bg-accent px-4 py-2 text-[13px] font-semibold text-[#1a0f0a] shadow-[0_0_24px_rgb(224_138_91/0.4)] transition hover:brightness-110 md:inline-flex"
+          >
+            Start your design <span aria-hidden="true">→</span>
+          </Link>
           {__DEMO_DASHBOARD__ && (
             <Link to="/demo/admin" className="label link-draw hidden whitespace-nowrap py-1 md:inline-block">
               View Demo Dashboard
@@ -83,7 +89,7 @@ export function SiteHeader() {
       >
         <div className="flex h-16 items-center justify-between">
           <span className="inline-flex items-center gap-2.5 text-[13px]">
-            <BrandMark className="h-5 w-auto shrink-0" />
+            <BrandMark className="h-5 w-auto shrink-0 text-accent" />
             <Wordmark name={catalog.settings.name} />
           </span>
           <button type="button" className="label px-1 py-2" onClick={() => setMenuOpen(false)} data-autofocus>
@@ -96,7 +102,7 @@ export function SiteHeader() {
               key={item.label}
               to={item.to}
               onClick={() => setMenuOpen(false)}
-              className={`type-wide border-b border-border py-5 text-[2rem] font-extralight tracking-[-0.01em] transition-[opacity,translate] duration-700 ease-(--ease-settle) motion-reduce:transition-none ${menuOpen ? "translate-y-0 opacity-100" : "translate-y-3 opacity-0"}`}
+              className={`font-display border-b border-border py-5 text-[2rem] font-semibold tracking-[-0.01em] transition-[opacity,translate] duration-700 ease-(--ease-settle) motion-reduce:transition-none ${menuOpen ? "translate-y-0 opacity-100" : "translate-y-3 opacity-0"}`}
               style={{ transitionDelay: menuOpen ? `${120 + i * 60}ms` : "0ms" }}
             >
               {item.label}
@@ -106,13 +112,20 @@ export function SiteHeader() {
             <Link
               to="/demo/admin"
               onClick={() => setMenuOpen(false)}
-              className={`type-wide border-b border-border py-5 text-[2rem] font-extralight tracking-[-0.01em] transition-[opacity,translate] duration-700 ease-(--ease-settle) motion-reduce:transition-none ${menuOpen ? "translate-y-0 opacity-100" : "translate-y-3 opacity-0"}`}
+              className={`font-display border-b border-border py-5 text-[2rem] font-semibold tracking-[-0.01em] transition-[opacity,translate] duration-700 ease-(--ease-settle) motion-reduce:transition-none ${menuOpen ? "translate-y-0 opacity-100" : "translate-y-3 opacity-0"}`}
               style={{ transitionDelay: menuOpen ? `${120 + NAV.length * 60}ms` : "0ms" }}
             >
               View Demo Dashboard
             </Link>
           )}
         </nav>
+        <Link
+          to="/studio"
+          onClick={() => setMenuOpen(false)}
+          className="mt-8 inline-flex w-fit items-center gap-2 rounded-full bg-accent px-5 py-3 text-sm font-semibold text-[#1a0f0a]"
+        >
+          Start your design <span aria-hidden="true">→</span>
+        </Link>
         <p className="mt-auto pb-8 text-[13px] text-muted-foreground">{catalog.settings.rail.eyebrow}</p>
       </div>
     </header>

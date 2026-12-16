@@ -21,6 +21,13 @@ export interface MediaVariant {
   src: string;
 }
 
+export interface SampleGraphic {
+  id: string;
+  name: string;
+  src: string;
+  tags?: string[];
+}
+
 export interface MediaAsset {
   id: string;
   /** Public URL. Today a path under /public; later a storage bucket URL. */
@@ -214,6 +221,8 @@ export interface StoreSettings {
     /** Products featured in the editorial grid, in order. The first is shown largest. */
     featuredProductIds: string[];
     lookbookId: string;
+    /** Ready-made graphics shown in the studio; managed in the dashboard. */
+    sampleGraphics?: SampleGraphic[];
   };
   footer: {
     note: string;

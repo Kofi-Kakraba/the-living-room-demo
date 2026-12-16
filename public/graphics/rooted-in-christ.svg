@@ -1,0 +1,6 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="400" height="400" viewBox="0 0 400 400">
+  <circle cx="200" cy="170" r="80" fill="#d8a24a"/>
+  <path d="M200 330V110M160 170h80" stroke="#f7efe3" stroke-width="10" stroke-linecap="round"/>
+  <path d="M200 300q-50-20-80 10M200 300q50-20 80 10M200 260q-40-15-65 8M200 260q40-15 65 8" fill="none" stroke="#f7efe3" stroke-width="5" stroke-linecap="round"/>
+  <text x="200" y="380" text-anchor="middle" font-family="Arial Black, Arial, sans-serif" font-size="20" letter-spacing="3" fill="#f7efe3" stroke="#15110d" stroke-width="3" paint-order="stroke">ROOTED IN CHRIST</text>
+</svg>

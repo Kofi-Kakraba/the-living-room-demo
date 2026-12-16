@@ -1,14 +1,23 @@
 
 import { useEffect, useRef, useState, type CSSProperties, type FormEvent } from "react";
-import { Canvas, FabricImage, IText, Line } from "fabric";
+import { Canvas, FabricImage, IText, Line, type FabricObject } from "fabric";
+
+type DesignObject = FabricObject & {
+  __baseScaleX?: number;
+  __baseScaleY?: number;
+  __designScalePercent?: number;
+};
 import { ArrowDownToLine, ImagePlus, RotateCcw, RotateCw, Trash2, Type, Layers3, Shirt, Layout, Sparkles, SlidersHorizontal, ZoomIn, ZoomOut, Send } from "lucide-react";
 import GarmentMasterPreview from "./garment-master-preview";
 import { submitDesignRequest } from "./design-request";
+import { useCatalog } from "@/catalog/CatalogProvider";
+import { activeProducts, mediaById, productBySlug } from "@/catalog/selectors";
+import type { Product } from "@/catalog/types";
 
 export type Garment = "crewneck" | "ladies" | "polo" | "long-sleeve" | "hoodie" | "sweatshirt" | "vneck" | "tank";
 type Collection = "men" | "women";
 type Side = "front" | "back";
-type Tab = "design" | "garment" | "canvas" | "props";
+type Tab = "graphics" | "garment" | "canvas" | "props";
 type Ratio = "1:1" | "4:3" | "4:5" | "9:16";
 type CanvasRecord = { front: Canvas | null; back: Canvas | null };
 const garmentsByCollection: Record<Collection, { id: Garment; label: string }[]> = {
@@ -58,14 +67,14 @@ function GarmentShape({ garment, colour, side, style }: { garment: Garment; colo
   </svg>;
 }
 
-export default function DesignStudio({ initialGarment }: { initialGarment?: Garment } = {}) {
+export default function DesignStudio({ initialGarment, initialProductSlug }: { initialGarment?: Garment; initialProductSlug?: string } = {}) {
   const previewElement = useRef<HTMLDivElement>(null);
   const [stageSize, setStageSize] = useState({ width: 0, height: 0 });
   const [garmentSize, setGarmentSize] = useState({ width: 440, height: 470 });
   const frontElement = useRef<HTMLCanvasElement>(null);
   const backElement = useRef<HTMLCanvasElement>(null);
   const canvases = useRef<CanvasRecord>({ front: null, back: null });
-  const [tab, setTab] = useState<Tab>("design");
+  const [tab, setTab] = useState<Tab>("graphics");
   const [collection, setCollection] = useState<Collection>("men");
   const [garment, setGarment] = useState<Garment>(initialGarment ?? "crewneck");
   const [side, setSide] = useState<Side>("front");
@@ -79,6 +88,11 @@ export default function DesignStudio({ initialGarment }: { initialGarment?: Garm
   const [requestSending, setRequestSending] = useState(false);
   const [textValue, setTextValue] = useState("YOUR DESIGN");
   const [status, setStatus] = useState("Ready to create");
+  const catalog = useCatalog();
+  const sampleGraphics = catalog.settings.home.sampleGraphics ?? [];
+  const initialProduct = initialProductSlug ? productBySlug(catalog, initialProductSlug) : undefined;
+  const [catalogProduct, setCatalogProduct] = useState<Product | null>(initialProduct ?? null);
+  const [productColorwayId, setProductColorwayId] = useState<string | null>(initialProduct?.colorways[0]?.id ?? null);
   const [artworkLibrary, setArtworkLibrary] = useState<{id:string;name:string;src:string}[]>([]);
   const [ratio, setRatio] = useState<Ratio>("1:1");
   const [backgroundMode, setBackgroundMode] = useState<"solid" | "transparent" | "wood">("solid");
@@ -92,7 +106,9 @@ export default function DesignStudio({ initialGarment }: { initialGarment?: Garm
   const [activeRotation, setActiveRotation] = useState(0);
   const [garmentZoom, setGarmentZoom] = useState(100);
   const sideRef = useRef<Side>("front");
-  sideRef.current = side;
+  useEffect(() => {
+    sideRef.current = side;
+  }, [side]);
 
   useEffect(() => {
     const stage = previewElement.current;
@@ -118,7 +134,7 @@ export default function DesignStudio({ initialGarment }: { initialGarment?: Garm
       const active = canvases.current[sideRef.current]?.getActiveObject();
       if (active) {
         setOpacity(Math.round((active.opacity ?? 1)*100));
-         setActiveScale(Math.round(((active as any).__designScalePercent ?? 100)));
+         setActiveScale(Math.round(((active as DesignObject).__designScalePercent ?? 100)));
         setActiveRotation(Math.round(active.angle ?? 0));
       } else {
         setOpacity(100); setActiveScale(100); setActiveRotation(0);
@@ -203,8 +219,8 @@ export default function DesignStudio({ initialGarment }: { initialGarment?: Garm
   const addText = () => {
     const canvas=currentCanvas(); if(!canvas) return;
     const [w,h]=ratios[ratio];
-    const object=new IText(textValue.trim() || "YOUR TEXT",{left:w/2,top:h*.44,originX:"center",originY:"center",fontFamily:"Arial",fontSize:24,fontWeight:"bold",fill:"#24221f",textAlign:"center",selectable:true,evented:true,lockMovementX:false,lockMovementY:false,hasControls:true,hasBorders:true,cornerColor:"#a66c4b",borderColor:"#a66c4b",transparentCorners:false});
-    (object as any).__baseScaleX=1; (object as any).__baseScaleY=1; (object as any).__designScalePercent=100;
+    const object=new IText(textValue.trim() || "YOUR TEXT",{left:w/2,top:h*.44,originX:"center",originY:"center",fontFamily:"Archivo Variable",fontSize:24,fontWeight:"600",fill:"#e08a5b",textAlign:"center",selectable:true,evented:true,lockMovementX:false,lockMovementY:false,hasControls:true,hasBorders:true,cornerColor:"#e08a5b",borderColor:"#e08a5b",transparentCorners:false});
+    (object as DesignObject).__baseScaleX=1; (object as DesignObject).__baseScaleY=1; (object as DesignObject).__designScalePercent=100;
     canvas.add(object); canvas.setActiveObject(object); canvas.renderAll(); setStatus("Text added. Drag, resize or rotate it on the canvas.");
   };
   const placeArtwork = async (src:string) => {
@@ -213,8 +229,8 @@ export default function DesignStudio({ initialGarment }: { initialGarment?: Garm
       const image=await FabricImage.fromURL(src);
       const max=Math.min(130,ratios[ratio][0]*.44);
       const scale=Math.min(max/(image.width||max),max/(image.height||max),1);
-      image.set({left:ratios[ratio][0]/2,top:ratios[ratio][1]*.44,originX:"center",originY:"center",scaleX:scale,scaleY:scale,selectable:true,evented:true,lockMovementX:false,lockMovementY:false,hasControls:true,hasBorders:true,cornerColor:"#a66c4b",borderColor:"#a66c4b",transparentCorners:false});
-      (image as any).__baseScaleX=scale; (image as any).__baseScaleY=scale; (image as any).__designScalePercent=100;
+      image.set({left:ratios[ratio][0]/2,top:ratios[ratio][1]*.44,originX:"center",originY:"center",scaleX:scale,scaleY:scale,selectable:true,evented:true,lockMovementX:false,lockMovementY:false,hasControls:true,hasBorders:true,cornerColor:"#e08a5b",borderColor:"#e08a5b",transparentCorners:false});
+      (image as DesignObject).__baseScaleX=scale; (image as DesignObject).__baseScaleY=scale; (image as DesignObject).__designScalePercent=100;
       canvas.add(image); canvas.setActiveObject(image); canvas.requestRenderAll(); setStatus("Artwork placed. Drag, resize or rotate it on the garment.");
     } catch { setStatus("That image could not be opened. Try another file."); }
   };
@@ -231,11 +247,31 @@ export default function DesignStudio({ initialGarment }: { initialGarment?: Garm
     };
     reader.readAsDataURL(file);
   };
-  const removeSelected=()=>{const c=currentCanvas(),a=c?.getActiveObject();if(!c||!a)return;c.remove(a);c.discardActiveObject();c.renderAll();setStatus("Selected element removed.");};
+  const removeSelected=()=>{const c=currentCanvas(),a=c?.getActiveObject();if(!c||!a)return;c.remove(a);c.discardActiveObject();c.renderAll();setOpacity(100);setActiveScale(100);setActiveRotation(0);setStatus("Selected element removed.");};
+  useEffect(() => {
+    const onKeyDown = (event: KeyboardEvent) => {
+      if (event.key !== "Delete" && event.key !== "Backspace") return;
+      const target = event.target as HTMLElement | null;
+      if (target && (target.tagName === "INPUT" || target.tagName === "TEXTAREA" || target.isContentEditable)) return;
+      const canvas = canvases.current[side];
+      const active = canvas?.getActiveObject();
+      if (!canvas || !active) return;
+      event.preventDefault();
+      canvas.remove(active);
+      canvas.discardActiveObject();
+      canvas.requestRenderAll();
+      setOpacity(100);
+      setActiveScale(100);
+      setActiveRotation(0);
+      setStatus("Selected element removed.");
+    };
+    window.addEventListener("keydown", onKeyDown);
+    return () => window.removeEventListener("keydown", onKeyDown);
+  }, [side]);
   const updateSelected=(key:"opacity"|"scale"|"angle",value:number)=>{
     const c=currentCanvas(),a=c?.getActiveObject();if(!c||!a)return;
     if(key==="opacity")a.set("opacity",value/100);
-    if(key==="scale"){const baseX=(a as any).__baseScaleX ?? a.scaleX ?? 1;const baseY=(a as any).__baseScaleY ?? a.scaleY ?? 1;(a as any).__designScalePercent=value;a.set({scaleX:baseX*value/100,scaleY:baseY*value/100});}
+    if(key==="scale"){const baseX=(a as DesignObject).__baseScaleX ?? a.scaleX ?? 1;const baseY=(a as DesignObject).__baseScaleY ?? a.scaleY ?? 1;(a as DesignObject).__designScalePercent=value;a.set({scaleX:baseX*value/100,scaleY:baseY*value/100});}
     if(key==="angle")a.rotate(value);
     c.renderAll();
   };
@@ -264,15 +300,17 @@ export default function DesignStudio({ initialGarment }: { initialGarment?: Garm
     const ctx=output.getContext("2d"); if(!ctx)throw new Error("Canvas export is unavailable");
     ctx.fillStyle=backgroundMode==="solid"?backgroundColour:"#f3f4f6";
     ctx.fillRect(0,0,output.width,output.height);
-    const drawElement=async(element:HTMLCanvasElement|SVGSVGElement|null)=>{
+    const drawElement=async(element:HTMLCanvasElement|SVGSVGElement|HTMLImageElement|null)=>{
       if(!element)return;
       const rect=element.getBoundingClientRect(); if(!rect.width||!rect.height)return;
       let source:string;
       if(element instanceof HTMLCanvasElement)source=element.toDataURL("image/png");
+      else if(element instanceof HTMLImageElement)source=element.src;
       else source="data:image/svg+xml;charset=utf-8,"+encodeURIComponent(new XMLSerializer().serializeToString(element));
       const image=new Image();
       await new Promise<void>((resolve,reject)=>{image.onload=()=>resolve();image.onerror=()=>reject(new Error("A garment layer could not be rendered"));image.src=source;});
       const isGarmentMaster=element instanceof HTMLCanvasElement && element.classList.contains("garment-master-render");
+      const isProductImage=element instanceof HTMLImageElement;
       let drawX=(rect.left-bounds.left)*scale, drawY=(rect.top-bounds.top)*scale, drawW=rect.width*scale, drawH=rect.height*scale;
       if(isGarmentMaster){
         const naturalW=(element as HTMLCanvasElement).width||image.naturalWidth;
@@ -281,10 +319,16 @@ export default function DesignStudio({ initialGarment }: { initialGarment?: Garm
         drawW=naturalW*fit*scale; drawH=naturalH*fit*scale;
         drawX=(rect.left-bounds.left+(rect.width-naturalW*fit)/2)*scale;
         drawY=(rect.top-bounds.top+(rect.height-naturalH*fit)/2)*scale;
+      } else if(isProductImage){
+        const naturalW=element.naturalWidth||rect.width, naturalH=element.naturalHeight||rect.height;
+        const fit=Math.min(rect.width/naturalW,rect.height/naturalH);
+        drawW=naturalW*fit*scale; drawH=naturalH*fit*scale;
+        drawX=(rect.left-bounds.left+(rect.width-naturalW*fit)/2)*scale;
+        drawY=(rect.top-bounds.top+(rect.height-naturalH*fit)/2)*scale;
       }
       ctx.drawImage(image,drawX,drawY,drawW,drawH);
     };
-    const garmentLayer=stage.querySelector<HTMLCanvasElement>(".garment-master-render")??stage.querySelector<SVGSVGElement>(".garment-svg");
+    const garmentLayer=stage.querySelector<HTMLCanvasElement>(".garment-master-render")??stage.querySelector<SVGSVGElement>(".garment-svg")??stage.querySelector<HTMLImageElement>(".studio-product-image");
     if(!garmentLayer)throw new Error("The garment image is not available yet");
     await drawElement(garmentLayer);
     await drawElement(c.lowerCanvasEl as HTMLCanvasElement);
@@ -304,6 +348,22 @@ export default function DesignStudio({ initialGarment }: { initialGarment?: Garm
   const clearDesign=()=>{const c=currentCanvas();if(!c)return;const guides=c.getObjects().filter(o=>String(o.get("name")||"").startsWith("alignment-guide-"));c.clear();c.add(...guides);guides.forEach(o=>o.set("visible",false));c.renderAll();setStatus("Current side cleared.");};
   const chooseColour=(hex:string)=>{setColour(hex);setCustomHex(hex);};
   const visibleGarments = garmentsByCollection[collection];
+  const productColorway = catalogProduct?.colorways.find((colorway) => colorway.id === productColorwayId) ?? catalogProduct?.colorways[0];
+  const productHasBack = Boolean(productColorway?.media.back);
+  const productImage = catalogProduct ? mediaById(catalog, side === "front" ? productColorway?.media.front : productColorway?.media.back ?? productColorway?.media.front) : undefined;
+  const selectProduct = (product: Product) => {
+    setCatalogProduct(product);
+    const first = product.colorways[0];
+    setProductColorwayId(first?.id ?? null);
+    if (first) setColour(first.swatch);
+    setSide("front");
+    setStatus(`Using ${product.name}. Add artwork, then send the design.`);
+  };
+  const clearProduct = () => {
+    setCatalogProduct(null);
+    setProductColorwayId(null);
+    setStatus("Using a blank garment.");
+  };
   const changeCollection = (next: Collection) => {
     setCollection(next);
     const nextGarments = garmentsByCollection[next];
@@ -312,7 +372,7 @@ export default function DesignStudio({ initialGarment }: { initialGarment?: Garm
       if (first) setGarment(first.id);
     }
   };
-  const garmentLabel = visibleGarments.find(item => item.id === garment)?.label ?? garment;
+  const garmentLabel = catalogProduct ? `${catalogProduct.name}${productColorway ? ` in ${productColorway.name}` : ""}` : visibleGarments.find(item => item.id === garment)?.label ?? garment;
   const openRequest = async () => {
     setRequestOpen(true); setRequestStatus(null); setRequestPreview(null);
     try { setRequestPreview(await composeMockup()); }
@@ -337,27 +397,65 @@ export default function DesignStudio({ initialGarment }: { initialGarment?: Garm
       setRequestSending(false);
     }
   };
-  const tabItems: {id:Tab;label:string;icon:typeof Layers3}[]=[{id:"design",label:"Design",icon:Layers3},{id:"garment",label:"Garment",icon:Shirt},{id:"canvas",label:"Canvas",icon:Layout},{id:"props",label:"Props",icon:Sparkles}];
+  const tabItems: {id:Tab;label:string;icon:typeof Layers3}[]=[{id:"graphics",label:"Graphics",icon:Layers3},{id:"garment",label:"Garment",icon:Shirt},{id:"canvas",label:"Canvas",icon:Layout},{id:"props",label:"Props",icon:Sparkles}];
   const ratioStyle={aspectRatio:ratio.replace(":"," / ")};
   return <div className="studio-card studio-v2">
     <div className="studio-toolbar"><div className="studio-title"><span className="live-indicator"/> THE LIVING ROOM STUDIO <small>PREVIEW</small></div><div className="studio-save-state">{status}</div></div>
     <div className="editor-tabs">{tabItems.map(item=><button key={item.id} className={tab===item.id?"active":""} onClick={()=>setTab(item.id)}><item.icon size={15}/>{item.label}</button>)}</div>
     <div className="studio-v2-body">
       <aside className="studio-v2-controls">
-        {tab==="design" && <>
-          <label className="control-label" htmlFor="design-name">DESIGN NAME</label><input id="design-name" className="text-input" value={designName} onChange={e=>setDesignName(e.target.value)} maxLength={60}/>
-          <div className="control-group"><span className="control-label">PRINT SIDE</span><div className="segmented"><button className={side==="front"?"active":""} onClick={()=>setSide("front")}>Front</button><button className={side==="back"?"active":""} onClick={()=>setSide("back")}>Back</button></div></div>
-          <div className="control-group"><label className="control-label" htmlFor="text-content">ADD TEXT</label><input id="text-content" className="text-input" value={textValue} onChange={e=>setTextValue(e.target.value)} maxLength={50}/><button className="tool-button" onClick={addText}><Type size={16}/> Add text</button></div>
-          <div className="control-group"><span className="control-label">DESIGN GRAPHIC</span><label className="upload-button"><ImagePlus size={17}/> Upload PNG / JPG<input type="file" accept="image/png,image/jpeg,image/webp" onChange={e=>uploadArtwork(e.target.files?.[0])}/></label><small className="helper-text">Upload once, then reuse it on any garment or side.</small>{artworkLibrary.length>0 && <div className="artwork-library"><span className="control-label">YOUR UPLOADED ARTWORK</span>{artworkLibrary.map(item=><button type="button" key={item.id} className="artwork-library-item" onClick={()=>placeArtwork(item.src)}><img src={item.src} alt=""/><span>{item.name}</span><small>Place on {side}</small></button>)}</div>}</div>
-          <div className="control-group"><span className="control-label">ADJUST SELECTED DESIGN</span><label className="slider-label">Size <b>{activeScale}%</b></label><input type="range" min="25" max="250" value={activeScale} onChange={e=>{setActiveScale(+e.target.value);updateSelected("scale",+e.target.value);}}/><label className="slider-label">Rotation <b>{activeRotation}°</b></label><input type="range" min="-180" max="180" value={activeRotation} onChange={e=>{setActiveRotation(+e.target.value);updateSelected("angle",+e.target.value);}}/><label className="slider-label">Opacity <b>{opacity}%</b></label><input type="range" min="10" max="100" value={opacity} onChange={e=>{setOpacity(+e.target.value);updateSelected("opacity",+e.target.value);}}/></div>
-          <div className="control-group"><button className="tool-button" onClick={()=>{const c=currentCanvas(),a=c?.getActiveObject();if(c&&a){a.rotate((a.angle||0)+15);c.renderAll();setActiveRotation(Math.round(a.angle||0));}}}><RotateCw size={15}/> Rotate +15°</button><button className="tool-button danger-tool" onClick={removeSelected}><Trash2 size={15}/> Delete selected</button></div>
+        {tab==="graphics" && <>
+          <span className="control-label">SAMPLE GRAPHICS</span>
+          <p className="helper-text">Click a graphic to place it on the {side} canvas. Drag, resize and rotate it on the garment.</p>
+          <div className="sample-graphics-grid">
+            {sampleGraphics.map(graphic=><button type="button" key={graphic.id} className="sample-graphic" onClick={()=>placeArtwork(graphic.src)}><img src={graphic.src} alt=""/><span>{graphic.name}</span></button>)}
+          </div>
+          {sampleGraphics.length===0 && <p className="editor-note">No sample graphics yet. Add them in the dashboard settings.</p>}
+          {artworkLibrary.length>0 && <div className="artwork-library"><span className="control-label">YOUR UPLOADED ARTWORK</span>{artworkLibrary.map(item=><button type="button" key={item.id} className="artwork-library-item" onClick={()=>placeArtwork(item.src)}><img src={item.src} alt=""/><span>{item.name}</span><small>Place on {side}</small></button>)}</div>}
+          <div className="control-group">
+            <button className="tool-button" onClick={removeSelected}><Trash2 size={15}/> Remove selected artwork</button>
+            <button className="clear-button" onClick={clearDesign}><RotateCcw size={14}/> Clear {side} design</button>
+          </div>
         </>}
         {tab==="garment" && <>
+          <span className="control-label">SHOP PIECES</span>
+          <p className="helper-text">Use the same pieces shown on the storefront.</p>
+          <div className="shop-pieces-grid">
+            {activeProducts(catalog).map((product) => {
+              const asset = mediaById(catalog, product.colorways[0]?.media.front);
+              return (
+                <button type="button" key={product.id} className={`shop-piece ${catalogProduct?.id === product.id ? "selected" : ""}`} onClick={() => selectProduct(product)}>
+                  {asset && <img src={asset.src} alt="" />}
+                  <span>{product.name}</span>
+                </button>
+              );
+            })}
+          </div>
+          {catalogProduct ? (
+            <div className="control-group">
+              <span className="control-label">SHOP PIECE</span>
+              <p className="editor-note">{catalogProduct.name}{productColorway ? ` · ${productColorway.name}` : ""}</p>
+              {catalogProduct.colorways.length > 1 && (
+                <div className="colour-grid">
+                  {catalogProduct.colorways.map((colorway) => (
+                    <button key={colorway.id} className={productColorway?.id === colorway.id ? "selected" : ""} onClick={() => { setProductColorwayId(colorway.id); setColour(colorway.swatch); }}>
+                      <i style={{ background: colorway.swatch }} />
+                      <span>{colorway.name}</span>
+                    </button>
+                  ))}
+                </div>
+              )}
+              <button className="clear-button" onClick={clearProduct}>Use a blank garment instead</button>
+            </div>
+          ) : (
+            <>
           <span className="control-label">CHOOSE COLLECTION</span><div className="segmented"><button className={collection==="men"?"active":""} onClick={()=>changeCollection("men")}>Men</button><button className={collection==="women"?"active":""} onClick={()=>changeCollection("women")}>Women</button></div>
           <span className="control-label">CHOOSE GARMENT</span><div className="garment-choice-grid">{visibleGarments.map(g=><button key={g.id} className={garment===g.id?"selected":""} onClick={()=>setGarment(g.id)}>{g.label}</button>)}</div>
           <div className="control-group"><span className="control-label">FABRIC COLOUR</span><div className="colour-grid">{palette.map(c=><button key={c.hex} className={colour===c.hex?"selected":""} onClick={()=>chooseColour(c.hex)}><i style={{background:c.hex}}/><span>{c.name}</span></button>)}</div></div>
           <div className="control-group"><label className="control-label" htmlFor="custom-colour">CUSTOM COLOUR · HEX</label><div className="hex-input-row"><input type="color" value={/^#[0-9a-fA-F]{6}$/.test(customHex)?customHex:"#ffffff"} onChange={e=>chooseColour(e.target.value)}/><input id="custom-colour" className="text-input" value={customHex} onChange={e=>{setCustomHex(e.target.value);if(/^#[0-9a-fA-F]{6}$/.test(e.target.value))setColour(e.target.value);}} onBlur={()=>{if(!/^#[0-9a-fA-F]{6}$/.test(customHex)){setCustomHex(colour);setStatus("Enter a valid six-digit HEX colour.");}}}/></div></div>
           <p className="editor-note">Colour controls are illustrative until approved garment master images and colour masks are connected. Screen colour is not a guarantee of fabric colour.</p>
+            </>
+          )}
         </>}
         {tab==="canvas" && <>
           <span className="control-label">MOCKUP BACKGROUND</span><div className="segmented vertical-segmented"><button className={backgroundMode==="solid"?"active":""} onClick={()=>setBackgroundMode("solid")}>Solid colour</button><button className={backgroundMode==="transparent"?"active":""} onClick={()=>setBackgroundMode("transparent")}>Transparent</button><button className={backgroundMode==="wood"?"active":""} onClick={()=>setBackgroundMode("wood")}>Warm wood tone</button></div>
@@ -370,20 +468,34 @@ export default function DesignStudio({ initialGarment }: { initialGarment?: Garm
           <div className="props-grid">{["Plant","Straw hat","Sneakers","Sunglasses","Jeans","Tote bag","Palm leaf","Denim shorts"].map(p=><button className={props.includes(p)?"selected":""} key={p} onClick={()=>setProps(old=>old.includes(p)?old.filter(x=>x!==p):[...old,p])}>{p}</button>)}</div>
           <div className="control-group"><span className="control-label">FABRIC EFFECTS · PREVIEW CONTROLS</span><label className="slider-label">Fold shadows <b>{foldShadows}%</b></label><input type="range" min="0" max="100" value={foldShadows} onChange={e=>setFoldShadows(+e.target.value)}/><label className="slider-label">Fabric shine <b>{fabricShine}%</b></label><input type="range" min="0" max="100" value={fabricShine} onChange={e=>setFabricShine(+e.target.value)}/></div>
         </>}
-        <button className="export-button" onClick={openRequest}><Send size={16}/> Send this design</button><button className="tool-button" onClick={exportMockup}><ArrowDownToLine size={16}/> Download garment mockup</button><button className="tool-button" onClick={exportArtwork}><ImagePlus size={15}/> Download artwork only</button><button className="clear-button" onClick={clearDesign}><RotateCcw size={14}/> Clear {side} design</button>
       </aside>
       <main className="design-stage design-stage-v2">
-        <div className="stage-topline"><span>{visibleGarments.find(g=>g.id===garment)?.label.toUpperCase()}</span><div className="stage-tools"><span>{side.toUpperCase()} · {colour.toUpperCase()}</span><div className="garment-zoom-controls" aria-label="Garment zoom controls"><button type="button" aria-label="Zoom out" title="Zoom out" onClick={()=>setGarmentZoom(value=>Math.max(70,value-10))} disabled={garmentZoom<=70}><ZoomOut size={13}/></button><span>{garmentZoom}%</span><button type="button" aria-label="Zoom in" title="Zoom in" onClick={()=>setGarmentZoom(value=>Math.min(150,value+10))} disabled={garmentZoom>=150}><ZoomIn size={13}/></button><button type="button" onClick={()=>setGarmentZoom(100)} disabled={garmentZoom===100}>Reset</button></div></div></div>
-        <div ref={previewElement} className={"garment-preview "+(backgroundMode==="transparent"?"transparent-stage":backgroundMode==="wood"?"wood-stage":"")} style={{background:backgroundMode==="solid"?backgroundColour:undefined}} onPointerDown={(event)=>{if(!(event.target as HTMLElement).closest(".upper-canvas")){const active=currentCanvas();active?.discardActiveObject();active?.getObjects().filter(object=>String(object.get("name")||"").startsWith("alignment-guide-")).forEach(object=>object.set("visible",false));active?.requestRenderAll();setOpacity(100);setActiveScale(100);setActiveRotation(0);}}}>
-          {(garment === "hoodie" || garment === "crewneck") ? <GarmentMasterPreview colour={colour} garment={garment} side={side} zoom={garmentZoom} fitScale={fitScale} onDimensions={setGarmentSize} fallback={<GarmentShape garment={garment} colour={colour} side={side} style={{ width: `${Math.round(garmentSize.width * fitScale)}px`, height: `${Math.round(garmentSize.height * fitScale)}px`, transform: `translate(-50%, -50%) scale(${garmentZoom / 100})` }}/>} /> : <GarmentShape garment={garment} colour={colour} side={side} style={{ width: `${Math.round(garmentSize.width * fitScale)}px`, height: `${Math.round(garmentSize.height * fitScale)}px`, transform: `translate(-50%, -50%) scale(${garmentZoom / 100})` }}/>}
+        <div className="stage-frame">
+
+        <div className="stage-topline"><span>{catalogProduct ? catalogProduct.name.toUpperCase() : visibleGarments.find(g=>g.id===garment)?.label.toUpperCase()}</span><div className="stage-tools"><span>{catalogProduct ? `${productColorway?.name.toUpperCase() ?? ""} · ${productColorway?.swatch.toUpperCase() ?? ""}` : `${side.toUpperCase()} · ${colour.toUpperCase()}`}</span><div className="garment-zoom-controls" aria-label="Garment zoom controls"><button type="button" aria-label="Zoom out" title="Zoom out" onClick={()=>setGarmentZoom(value=>Math.max(70,value-10))} disabled={garmentZoom<=70}><ZoomOut size={13}/></button><span>{garmentZoom}%</span><button type="button" aria-label="Zoom in" title="Zoom in" onClick={()=>setGarmentZoom(value=>Math.min(150,value+10))} disabled={garmentZoom>=150}><ZoomIn size={13}/></button><button type="button" onClick={()=>setGarmentZoom(100)} disabled={garmentZoom===100}>Reset</button></div></div></div>
+        <div ref={previewElement} className={"garment-preview "+(catalogProduct?"product-stage ":"")+(backgroundMode==="transparent"?"transparent-stage":backgroundMode==="wood"?"wood-stage":"")} style={{background:backgroundMode==="solid"?backgroundColour:undefined}} onPointerDown={(event)=>{if(!(event.target as HTMLElement).closest(".upper-canvas")){const active=currentCanvas();active?.discardActiveObject();active?.getObjects().filter(object=>String(object.get("name")||"").startsWith("alignment-guide-")).forEach(object=>object.set("visible",false));active?.requestRenderAll();setOpacity(100);setActiveScale(100);setActiveRotation(0);}}}>
+          {catalogProduct ? (
+            productImage ? <img src={productImage.src} alt={`${catalogProduct.name}${productColorway ? ` in ${productColorway.name}` : ""}`} className="studio-product-image" /> : null
+          ) : (garment === "hoodie" || garment === "crewneck") ? <GarmentMasterPreview colour={colour} garment={garment} side={side} zoom={garmentZoom} fitScale={fitScale} onDimensions={setGarmentSize} fallback={<GarmentShape garment={garment} colour={colour} side={side} style={{ width: `${Math.round(garmentSize.width * fitScale)}px`, height: `${Math.round(garmentSize.height * fitScale)}px`, transform: `translate(-50%, -50%) scale(${garmentZoom / 100})` }}/>} /> : <GarmentShape garment={garment} colour={colour} side={side} style={{ width: `${Math.round(garmentSize.width * fitScale)}px`, height: `${Math.round(garmentSize.height * fitScale)}px`, transform: `translate(-50%, -50%) scale(${garmentZoom / 100})` }}/>}
           <div className="garment-artwork-overlay" style={{ transform: `scale(${artworkScale})`, transformOrigin: "center center" }}>
             <div className="canvas-wrap" style={{...ratioStyle,display:side==="front"?"block":"none"}}><canvas ref={frontElement}/></div>
             <div className="canvas-wrap" style={{...ratioStyle,display:side==="back"?"block":"none"}}><canvas ref={backElement}/></div>
           </div>
-          <div className="mockup-placeholder-tag">{(garment === "hoodie" || garment === "crewneck") ? `PHOTOGRAPHIC GARMENT MASTER · ${side.toUpperCase()}` : "ILLUSTRATIVE GARMENT TEMPLATE"}</div>
+          <div className="mockup-placeholder-tag">{catalogProduct ? `SHOP PIECE · ${side.toUpperCase()}` : (garment === "hoodie" || garment === "crewneck") ? `PHOTOGRAPHIC GARMENT MASTER · ${side.toUpperCase()}` : "ILLUSTRATIVE GARMENT TEMPLATE"}</div>
         </div>
         <div className="stage-hint"><SlidersHorizontal size={14}/> Drag artwork to position · corner handles to resize · rotate with the top control</div>
+        </div>
       </main>
+      <aside className="studio-v2-design">
+        <div className="design-panel-head"><span className="control-label">DESIGN</span><span className="design-panel-side">{side.toUpperCase()} · {garmentLabel.toUpperCase()}</span></div>
+          <label className="control-label" htmlFor="design-name">DESIGN NAME</label><input id="design-name" className="text-input" value={designName} onChange={e=>setDesignName(e.target.value)} maxLength={60}/>
+          <div className="control-group"><span className="control-label">PRINT SIDE</span><div className="segmented"><button className={side==="front"?"active":""} onClick={()=>setSide("front")}>Front</button><button className={side==="back"?"active":""} onClick={()=>setSide("back")} disabled={catalogProduct ? !productHasBack : false}>Back</button></div></div>
+          <div className="control-group"><label className="control-label" htmlFor="text-content">ADD TEXT</label><input id="text-content" className="text-input" value={textValue} onChange={e=>setTextValue(e.target.value)} maxLength={50}/><button className="tool-button" onClick={addText}><Type size={16}/> Add text</button></div>
+          <div className="control-group"><span className="control-label">DESIGN GRAPHIC</span><label className="upload-button"><ImagePlus size={17}/> Upload PNG / JPG<input type="file" accept="image/png,image/jpeg,image/webp" onChange={e=>uploadArtwork(e.target.files?.[0])}/></label><small className="helper-text">Upload once, then reuse it from the Graphics tab.</small></div>
+          <div className="control-group"><span className="control-label">ADJUST SELECTED DESIGN</span><label className="slider-label">Size <b>{activeScale}%</b></label><input type="range" min="25" max="250" value={activeScale} onChange={e=>{setActiveScale(+e.target.value);updateSelected("scale",+e.target.value);}}/><label className="slider-label">Rotation <b>{activeRotation}°</b></label><input type="range" min="-180" max="180" value={activeRotation} onChange={e=>{setActiveRotation(+e.target.value);updateSelected("angle",+e.target.value);}}/><label className="slider-label">Opacity <b>{opacity}%</b></label><input type="range" min="10" max="100" value={opacity} onChange={e=>{setOpacity(+e.target.value);updateSelected("opacity",+e.target.value);}}/></div>
+          <div className="control-group"><button className="tool-button" onClick={()=>{const c=currentCanvas(),a=c?.getActiveObject();if(c&&a){a.rotate((a.angle||0)+15);c.renderAll();setActiveRotation(Math.round(a.angle||0));}}}><RotateCw size={15}/> Rotate +15°</button><button className="tool-button danger-tool" onClick={removeSelected}><Trash2 size={15}/> Delete selected</button></div>
+        <button className="export-button" onClick={openRequest}><Send size={16}/> Send this design</button><button className="tool-button" onClick={exportMockup}><ArrowDownToLine size={16}/> Download garment mockup</button><button className="tool-button" onClick={exportArtwork}><ImagePlus size={15}/> Download artwork only</button><button className="clear-button" onClick={clearDesign}><RotateCcw size={14}/> Clear {side} design</button>
+      </aside>
     </div>
     <div className="studio-bottom"><span><Layers3 size={14}/> Front and back artwork have separate editable canvases.</span><span>Preview prototype · designs are not saved to an account yet</span></div>
     {requestOpen && (

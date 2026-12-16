@@ -1,0 +1,7 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="400" height="400" viewBox="0 0 400 400">
+  <circle cx="200" cy="200" r="155" fill="#f7efe3" stroke="#15110d" stroke-width="7"/>
+  <text x="200" y="180" text-anchor="middle" font-family="Georgia, 'Times New Roman', serif" font-size="52" letter-spacing="2" fill="#e08a5b">GRACE</text>
+  <text x="200" y="225" text-anchor="middle" font-family="Arial Black, Arial, sans-serif" font-size="30" letter-spacing="6" fill="#15110d">WINS</text>
+  <path d="M200 240v28M188 254h24" stroke="#d8a24a" stroke-width="5" stroke-linecap="round"/>
+  <text x="200" y="300" text-anchor="middle" font-family="Arial, Helvetica, sans-serif" font-size="10" letter-spacing="3" fill="#15110d">EPHESIANS 2:8</text>
+</svg>

@@ -1,0 +1,20 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="400" height="400" viewBox="0 0 400 400">
+  <g stroke="#15110d" stroke-width="4">
+    <rect x="40" y="40" width="80" height="320" fill="#e08a5b"/>
+    <rect x="120" y="40" width="80" height="320" fill="#f7efe3"/>
+    <rect x="200" y="40" width="80" height="320" fill="#d8a24a"/>
+    <rect x="280" y="40" width="80" height="320" fill="#15110d"/>
+  </g>
+  <g fill="#15110d">
+    <path d="M80 90l24 24-24 24-24-24z"/><path d="M80 170l24 24-24 24-24-24z"/><path d="M80 250l24 24-24 24-24-24z"/>
+  </g>
+  <g fill="#e08a5b">
+    <path d="M160 130l24 24-24 24-24-24z"/><path d="M160 210l24 24-24 24-24-24z"/><path d="M160 290l24 24-24 24-24-24z"/>
+  </g>
+  <g fill="#15110d">
+    <path d="M240 90l24 24-24 24-24-24z"/><path d="M240 170l24 24-24 24-24-24z"/><path d="M240 250l24 24-24 24-24-24z"/>
+  </g>
+  <g fill="#d8a24a">
+    <path d="M320 130l24 24-24 24-24-24z"/><path d="M320 210l24 24-24 24-24-24z"/><path d="M320 290l24 24-24 24-24-24z"/>
+  </g>
+</svg>

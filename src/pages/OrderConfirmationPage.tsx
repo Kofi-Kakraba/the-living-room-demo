@@ -14,7 +14,7 @@ export default function OrderConfirmationPage() {
   return (
     <div className="mx-auto max-w-[880px] px-4 pb-28 pt-32 sm:px-6 md:pt-40">
       <p className="label text-muted-foreground">Order received</p>
-      <h1 className="type-wide mt-4 text-[clamp(2.25rem,5vw,4rem)] font-extralight leading-[1.02] tracking-[-0.02em]">Thank you.</h1>
+      <h1 className="font-display mt-4 text-[clamp(2.25rem,5vw,4rem)] font-semibold leading-[1.02] tracking-[-0.02em]">Thank you.</h1>
       <p className="mt-6 text-[17px]">
         Your order reference is <strong className="tabular font-medium">{reference}</strong>. Keep it for any questions about your order.
       </p>

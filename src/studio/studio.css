@@ -1,11 +1,10 @@
 /* The Living Room — design studio styles (ported from the Next.js build).
    Scoped to the studio page: no global body/typography/theme overrides, so the
    storefront keeps its own type system. */
-@import url('https://fonts.googleapis.com/css2?family=DM+Sans:wght@400;500;600;700;800&family=Space+Grotesk:wght@400;500;600;700&display=swap');
 
 .tlr-editor-page{
   --ink:#17191d;--muted:#6e7178;--paper:#fffefa;--cream:#f4f0e8;--orange:#121110;--blue:#243cdb;--line:#e9e5de;
-  font-family:'DM Sans',Arial,sans-serif;
+  font-family:"Archivo Variable",Arial,sans-serif;
 }
 
 .studio-heading h2{font-size:clamp(39px,4.7vw,62px);line-height:1.02;margin:13px 0 0}
@@ -122,9 +121,9 @@
 .tlr-editor-page{height:100dvh;min-height:0;overflow:hidden;display:flex;flex-direction:column;background:#f3f2ee;color:#202329}
 .editor-sitebar{height:60px;min-height:60px;padding:0 clamp(14px,3vw,42px);display:flex;align-items:center;justify-content:space-between;background:#fff;border-bottom:1px solid #e6e3dc;position:relative;z-index:5}
 .editor-brand{display:flex;align-items:center;gap:11px;color:#202329;text-decoration:none}
-.editor-brand-mark{width:36px;height:36px;display:grid;place-items:center;background:#121110;color:#fff;font:800 15px 'Space Grotesk',sans-serif;letter-spacing:-1px}
+.editor-brand-mark{width:36px;height:36px;display:grid;place-items:center;background:#121110;color:#fff;font:800 15px "Archivo Variable",sans-serif;letter-spacing:-1px}
 .editor-brand strong,.editor-brand small{display:block}
-.editor-brand strong{font:800 11px 'Space Grotesk',sans-serif;letter-spacing:1.2px}
+.editor-brand strong{font:800 11px "Archivo Variable",sans-serif;letter-spacing:1.2px}
 .editor-brand small{margin-top:3px;color:#96989d;font-size:8px;letter-spacing:1.6px}
 .editor-sitebar-note{display:flex;align-items:center;gap:9px;color:#5f6269;font-size:9px;font-weight:800;letter-spacing:1.6px}
 .editor-live-dot{width:7px;height:7px;border-radius:50%;background:#2eaa78;box-shadow:0 0 0 4px #e7f6ef}
@@ -133,7 +132,7 @@
 .editor-workspace{width:100%;max-width:1680px;flex:1;min-height:0;margin:0 auto;padding:10px clamp(10px,1.7vw,26px);display:flex;flex-direction:column;gap:8px}
 .editor-workspace-heading{display:flex;flex:0 0 auto;justify-content:space-between;align-items:end;gap:16px;margin:0 auto;max-width:1540px;width:100%}
 .editor-workspace-heading>div>span{font-size:8px;font-weight:800;letter-spacing:2px;color:#121110}
-.editor-workspace-heading h1{font:700 clamp(20px,2vw,28px)/1 'Space Grotesk',sans-serif;margin:4px 0 0;letter-spacing:-1.2px}
+.editor-workspace-heading h1{font:700 clamp(20px,2vw,28px)/1 "Archivo Variable",sans-serif;margin:4px 0 0;letter-spacing:-1.2px}
 .editor-workspace-heading h1 em{font-style:normal;color:#121110}
 .editor-workspace-heading p{max-width:350px;margin:0 0 1px;color:#777a80;font-size:10px;line-height:1.45}
 .editor-workspace .studio-card{flex:1;min-height:0;display:flex;flex-direction:column;border:1px solid #e1ded7;box-shadow:0 14px 44px #25231d12;border-radius:8px;overflow:hidden}

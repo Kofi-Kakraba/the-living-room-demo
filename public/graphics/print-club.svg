@@ -1,0 +1,7 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="400" height="400" viewBox="0 0 400 400">
+  <rect x="40" y="120" width="320" height="160" rx="18" fill="#f7efe3" stroke="#15110d" stroke-width="7"/>
+  <text x="200" y="195" text-anchor="middle" font-family="Arial Black, Arial, sans-serif" font-size="46" letter-spacing="6" fill="#15110d">PRINT</text>
+  <text x="200" y="252" text-anchor="middle" font-family="Arial Black, Arial, sans-serif" font-size="46" letter-spacing="6" fill="#e08a5b">CLUB</text>
+  <path d="M200 70l8 16 18 3-13 13 3 18-16-9-16 9 3-18-13-13 18-3z" fill="#d8a24a"/>
+  <text x="200" y="310" text-anchor="middle" font-family="Arial, Helvetica, sans-serif" font-size="10" letter-spacing="4" fill="#15110d">THE LIVING ROOM · ACCRA</text>
+</svg>

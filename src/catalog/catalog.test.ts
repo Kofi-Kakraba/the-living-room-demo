@@ -62,7 +62,7 @@ describe("catalogue integrity", () => {
   });
 
   it("formats prices in the store currency", () => {
-    expect(formatPrice(catalog, 8500)).toBe("$85");
-    expect(formatPrice(catalog, 8550)).toBe("$85.50");
+    expect(formatPrice(catalog, 8500)).toBe("GH₵85");
+    expect(formatPrice(catalog, 8550)).toBe("GH₵85.50");
   });
 });

@@ -1,0 +1,14 @@
+const NOISE = `url("data:image/svg+xml,${encodeURIComponent(
+  "<svg xmlns='http://www.w3.org/2000/svg' width='180' height='180'><filter id='n'><feTurbulence type='fractalNoise' baseFrequency='0.85' numOctaves='2' stitchTiles='stitch'/><feColorMatrix values='0 0 0 0 0  0 0 0 0 0  0 0 0 0 0  0 0 0 0.9 0'/></filter><rect width='100%' height='100%' filter='url(%23n)'/></svg>",
+)}")`;
+
+/** A faint paper tooth, laid over a section so flat colour reads as stock. */
+export function Grain({ className = "" }: { className?: string }) {
+  return (
+    <div
+      aria-hidden="true"
+      className={`pointer-events-none absolute inset-0 opacity-[0.06] mix-blend-multiply ${className}`}
+      style={{ backgroundImage: NOISE }}
+    />
+  );
+}

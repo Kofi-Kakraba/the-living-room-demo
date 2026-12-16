@@ -43,7 +43,7 @@ const HOUR = 3_600_000;
 export function createSeed(now = Date.now()): DemoState {
   const catalog = clone(localCatalog);
   catalog.settings.footer.note = "A fictional demo of the The Living Room storefront. Nothing here is real: no orders, payments or customers.";
-  catalog.settings.contact = { email: "studio@stillform.example", phone: "", address: "" };
+  catalog.settings.contact = { email: "studio@thelivingroom.example", phone: "", address: "" };
 
   // One unpublished piece, so the Products page shows how drafts behave.
   const base = catalog.products.find((p) => p.id === "oxford-shirt")!;
@@ -130,5 +130,5 @@ export function createSeed(now = Date.now()): DemoState {
   add(3, 640, 5, [["heavyweight-tee", "black", "M", 1], ["fleece-crew", "oat", "M", 1]], "delivered", "paid", "bank-transfer");
 
   orders.sort((a, b) => b.createdAt.localeCompare(a.createdAt));
-  return { version: DEMO_VERSION, catalog, privateSettings: { orderNotificationEmail: "orders@stillform.example", notes: "Demo notes: these stay in your browser." }, orders };
+  return { version: DEMO_VERSION, catalog, privateSettings: { orderNotificationEmail: "orders@thelivingroom.example", notes: "Demo notes: these stay in your browser." }, orders };
 }

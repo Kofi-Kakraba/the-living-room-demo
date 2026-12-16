@@ -7,6 +7,7 @@ import { AssetSlot } from "@/components/AssetSlot";
 import { GarmentImage } from "@/components/GarmentImage";
 import { Photo } from "@/components/Photo";
 import { ProductCard } from "@/components/ProductCard";
+import { SampleGraphicOverlay } from "@/components/SampleGraphicOverlay";
 import { PurchasePanel } from "@/components/PurchasePanel";
 import { Reveal } from "@/components/Reveal";
 import { useDocumentTitle } from "@/lib/hooks";
@@ -91,7 +92,10 @@ export default function ProductPage() {
                 ) : (
                   <div className={`tone-bone relative aspect-[4/5] ${entry.wide ? (i === 0 ? "md:aspect-[6/5]" : "md:aspect-[2/1]") : ""}`}>
                     <div aria-hidden="true" className="absolute inset-x-0 bottom-0 h-1/4 bg-gradient-to-b from-transparent to-black/[0.05]" />
-                    <GarmentImage mediaId={entry.mediaId} eager={i === 0} className="absolute inset-x-0 bottom-[4%] top-[6%] size-full drop-shadow-[0_24px_26px_rgb(40_30_20/0.18)]" />
+                    <div className="absolute inset-x-0 bottom-[4%] top-[6%]">
+                      <GarmentImage mediaId={entry.mediaId} eager={i === 0} className="size-full drop-shadow-[0_24px_26px_rgb(40_30_20/0.18)]" />
+                      {entry.label === "Front" && <SampleGraphicOverlay product={product} />}
+                    </div>
                   </div>
                 )}
                 <figcaption className={`label absolute bottom-4 left-4 ${entry.kind === "photo" ? "text-chalk/90" : "text-muted-foreground"}`}>{entry.label}</figcaption>
@@ -111,10 +115,10 @@ export default function ProductPage() {
             <nav aria-label="Breadcrumb" className="label flex gap-2 text-muted-foreground">
               <Link to="/shop" className="link-draw">Shop</Link>
               <span aria-hidden="true">/</span>
-              <Link to="/#rail" className="link-draw">Back to the rail</Link>
+              <Link to="/shop" className="link-draw">Back to shop</Link>
             </nav>
             <div className="flex flex-col gap-3">
-              <h1 className="type-wide text-[clamp(2rem,3.4vw,3rem)] font-extralight leading-[1.05] tracking-[-0.02em]">{product.name}</h1>
+              <h1 className="font-display text-[clamp(2rem,3.4vw,3rem)] font-semibold leading-[1.05] tracking-[-0.02em]">{product.name}</h1>
               <p className="tabular text-lg font-light">{formatPrice(catalog, product.price)}</p>
             </div>
             <p className="max-w-[46ch] text-[15px] leading-relaxed text-muted-foreground">{product.description}</p>
@@ -155,7 +159,7 @@ export default function ProductPage() {
             )}
             <div className={`flex flex-col gap-6 ${detail ? "md:col-span-6 md:col-start-7" : "md:col-span-8 md:col-start-3"}`}>
               <p id="cloth-title" className="label text-muted-foreground">The cloth</p>
-              {product.fabric && <p className="type-wide text-balance text-[clamp(1.5rem,2.6vw,2.4rem)] font-extralight leading-[1.2] tracking-[-0.015em]">{product.fabric}</p>}
+              {product.fabric && <p className="font-display text-balance text-[clamp(1.5rem,2.6vw,2.4rem)] font-semibold leading-[1.2] tracking-[-0.015em]">{product.fabric}</p>}
               <dl className="grid grid-cols-2 gap-6 border-t border-border pt-6 text-[14px]">
                 <div>
                   <dt className="label mb-2 text-muted-foreground">Composition</dt>
@@ -174,7 +178,7 @@ export default function ProductPage() {
       <section aria-labelledby="pairs-title" className="border-t border-border">
         <div className="mx-auto max-w-[1600px] px-4 py-20 sm:px-6 md:py-28 lg:px-10">
           <div className="mb-10 flex flex-col gap-3 md:mb-14 md:flex-row md:items-end md:justify-between">
-            <h2 id="pairs-title" className="type-wide text-[clamp(1.75rem,3vw,2.5rem)] font-extralight leading-none tracking-[-0.02em]">
+            <h2 id="pairs-title" className="font-display text-[clamp(1.75rem,3vw,2.5rem)] font-semibold leading-none tracking-[-0.02em]">
               {companions.length ? "Wear it with" : "Also on the rail"}
             </h2>
             {styled && (
@@ -224,7 +228,7 @@ function BuyBar({ product, target }: { product: Product; target: React.RefObject
         </div>
         <button
           type="button"
-          className="h-11 shrink-0 bg-foreground px-5 text-[13px] font-medium tracking-[0.06em] text-background"
+          className="h-11 shrink-0 bg-accent px-5 text-[13px] font-medium tracking-[0.06em] text-[#1a0f0a]"
           onClick={() => {
             target.current?.scrollIntoView({ behavior: "smooth", block: "center" });
             target.current?.querySelector<HTMLInputElement>("input:not(:disabled)")?.focus({ preventScroll: true });

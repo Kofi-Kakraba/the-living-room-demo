@@ -1,9 +1,11 @@
 @import "tailwindcss";
 @import "tw-animate-css";
 @import "@fontsource-variable/archivo/wdth.css";
+@import "@fontsource-variable/fraunces";
 
 @theme {
   --font-sans: "Archivo Variable", ui-sans-serif, system-ui, sans-serif;
+  --font-display: "Fraunces Variable", ui-serif, Georgia, serif;
 
   /* House palette */
   --color-plaster: #eeeae3;
@@ -12,6 +14,12 @@
   --color-stone: #8f887c;
   --color-graphite: #2e2d2a;
   --color-ink: #121110;
+
+  /* The Living Room: warm print-atelier accent */
+  --color-accent: #e08a5b;
+  --color-accent-strong: #c96b3f;
+  --color-accent-soft: #f3bd97;
+  --color-gold: #d8a24a;
 
   /* Semantic tokens. The clothing rail reads these, so a section can re-tone
      everything inside it by overriding them (see .tone-ink below). */
@@ -74,6 +82,24 @@
   color: var(--color-foreground);
 }
 
+/* Dark print-atelier theme: espresso surface, terracotta accent, warm cream type. */
+.theme-tool {
+  --color-background: #15110d;
+  --color-foreground: #f7efe3;
+  --color-muted-foreground: #b9a892;
+  --color-card: #1e1813;
+  --color-card-foreground: #f7efe3;
+  --color-border: rgb(247 239 227 / 0.12);
+  --color-ring: #e08a5b;
+  --color-accent: #e08a5b;
+  --color-accent-strong: #c96b3f;
+  --color-accent-soft: #f3bd97;
+  --color-gold: #d8a24a;
+  color-scheme: dark;
+  background: var(--color-background);
+  color: var(--color-foreground);
+}
+
 /* Type: one family, three widths. */
 @utility type-wide {
   font-stretch: 125%;
@@ -108,4 +134,28 @@
   @media (prefers-reduced-motion: reduce) {
     transition: none;
   }
+}
+
+/* Print-studio motion */
+@keyframes marquee-left {
+  from { transform: translate3d(0, 0, 0); }
+  to { transform: translate3d(-50%, 0, 0); }
+}
+@keyframes marquee-right {
+  from { transform: translate3d(-50%, 0, 0); }
+  to { transform: translate3d(0, 0, 0); }
+}
+@keyframes float-soft {
+  0%, 100% { transform: translateY(0); }
+  50% { transform: translateY(-10px); }
+}
+.animate-marquee-left { animation: marquee-left 42s linear infinite; }
+.animate-marquee-right { animation: marquee-right 48s linear infinite; }
+.animate-float-soft { animation: float-soft 8s ease-in-out infinite; }
+.marquee:hover .animate-marquee-left,
+.marquee:hover .animate-marquee-right { animation-play-state: paused; }
+@media (prefers-reduced-motion: reduce) {
+  .animate-marquee-left,
+  .animate-marquee-right,
+  .animate-float-soft { animation: none; }
 }

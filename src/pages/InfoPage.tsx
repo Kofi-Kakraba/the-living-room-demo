@@ -15,7 +15,7 @@ export default function InfoPage() {
   return (
     <div className="mx-auto max-w-[880px] px-4 pb-28 pt-32 sm:px-6 md:pt-40">
       <p className="label text-muted-foreground">Information</p>
-      <h1 className="type-wide mt-4 text-[clamp(2.25rem,5vw,4rem)] font-extralight leading-[1.02] tracking-[-0.02em]">Shipping and returns</h1>
+      <h1 className="font-display mt-4 text-[clamp(2.25rem,5vw,4rem)] font-semibold leading-[1.02] tracking-[-0.02em]">Shipping and returns</h1>
       <div className="mt-14 flex flex-col divide-y divide-border border-y border-border">
         {sections.map((section) => (
           <section key={section.title} className="grid gap-4 py-8 sm:grid-cols-[180px_1fr]">

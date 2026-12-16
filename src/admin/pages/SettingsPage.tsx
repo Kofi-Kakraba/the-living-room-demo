@@ -1,8 +1,8 @@
 import * as React from "react";
-import type { CheckoutMethod, MediaAsset, StoreSettings } from "@/catalog/types";
+import type { CheckoutMethod, MediaAsset, SampleGraphic, StoreSettings } from "@/catalog/types";
 import { useDocumentTitle } from "@/lib/hooks";
 import { useAdminData } from "../AdminApp";
-import { api, describeError, removeFiles } from "../api";
+import { api, describeError, removeFiles, uploadFile } from "../api";
 import { FileButton, FocusPicker, uploadEditorial } from "../components/PhotoPicker";
 import { Button, Field, Input, Notice, PageHeader, Panel, Select, Textarea, Toggle, useConfirm, useToast } from "../ui";
 
@@ -27,6 +27,9 @@ export default function SettingsPage() {
   const [media, setMedia] = React.useState<Record<string, MediaAsset>>({});
   const [saving, setSaving] = React.useState(false);
   const [cleaning, setCleaning] = React.useState(false);
+  const [graphicName, setGraphicName] = React.useState("");
+  const [uploadingGraphic, setUploadingGraphic] = React.useState(false);
+  const graphicInput = React.useRef<HTMLInputElement>(null);
 
   const methods = METHOD_DEFAULTS.map((d) => ({ ...d, ...(s.checkout?.methods.find((m) => m.id === d.id) ?? {}) }));
   const checkout = { enabled: s.checkout?.enabled ?? false, methods };
@@ -49,7 +52,7 @@ export default function SettingsPage() {
           lowStockThreshold: s.lowStockThreshold,
           contact: s.contact ?? {},
           rail: { eyebrow: s.rail.eyebrow, heading: s.rail.heading, caption: s.rail.caption, touchCaption: s.rail.touchCaption, autoplay: s.rail.autoplay },
-          home: { statement: s.home.statement, featuredCollectionId: s.home.featuredCollectionId, lookbookId: s.home.lookbookId },
+          home: { statement: s.home.statement, featuredCollectionId: s.home.featuredCollectionId, lookbookId: s.home.lookbookId, sampleGraphics: s.home.sampleGraphics ?? [] },
           footer: s.footer,
           checkout,
           shipping: { flatRate: toMinor(flat) ?? 0, freeOver: toMinor(freeOver), note: s.shipping?.note ?? "" },
@@ -64,6 +67,62 @@ export default function SettingsPage() {
     } finally {
       setSaving(false);
     }
+  };
+
+  const uploadGraphic = async (file: File) => {
+    if (!/^image\/(png|jpeg|webp|svg\+xml)$/.test(file.type)) {
+      toast("Use a PNG, JPG, WebP or SVG file.", "negative");
+      return null;
+    }
+    if (file.size > 8 * 1024 * 1024) {
+      toast("Keep the graphic under 8 MB.", "negative");
+      return null;
+    }
+    const extension = file.name.split(".").pop()?.toLowerCase() || "png";
+    const { url } = await uploadFile("editorial", file, extension);
+    return url;
+  };
+
+  const addGraphic = async (file: File) => {
+    setUploadingGraphic(true);
+    try {
+      const url = await uploadGraphic(file);
+      if (!url) return;
+      const graphic: SampleGraphic = {
+        id: crypto.randomUUID(),
+        name: graphicName.trim() || file.name.replace(/\.[^.]+$/, ""),
+        src: url,
+      };
+      setS((current) => ({ ...current, home: { ...current.home, sampleGraphics: [...(current.home.sampleGraphics ?? []), graphic] } }));
+      setGraphicName("");
+      toast("Graphic added. Save settings to publish it.");
+    } catch (error) {
+      toast(describeError(error), "negative");
+    } finally {
+      setUploadingGraphic(false);
+    }
+  };
+
+  const replaceGraphic = async (id: string, file: File) => {
+    setUploadingGraphic(true);
+    try {
+      const url = await uploadGraphic(file);
+      if (!url) return;
+      setS((current) => ({ ...current, home: { ...current.home, sampleGraphics: (current.home.sampleGraphics ?? []).map((graphic) => graphic.id === id ? { ...graphic, src: url } : graphic) } }));
+      toast("Graphic replaced. Save settings to publish it.");
+    } catch (error) {
+      toast(describeError(error), "negative");
+    } finally {
+      setUploadingGraphic(false);
+    }
+  };
+
+  const updateGraphic = (id: string, change: Partial<SampleGraphic>) => {
+    setS((current) => ({ ...current, home: { ...current.home, sampleGraphics: (current.home.sampleGraphics ?? []).map((graphic) => graphic.id === id ? { ...graphic, ...change } : graphic) } }));
+  };
+
+  const removeGraphic = (id: string) => {
+    setS((current) => ({ ...current, home: { ...current.home, sampleGraphics: (current.home.sampleGraphics ?? []).filter((graphic) => graphic.id !== id) } }));
   };
 
   const cleanUp = async () => {
@@ -169,6 +228,41 @@ export default function SettingsPage() {
                 {data.collections.map((c) => <option key={c.id} value={c.id}>{c.title}</option>)}
               </Select>
             </Field>
+          </div>
+        </Panel>
+
+        <Panel title="Sample graphics" description="Ready-made graphics shown in the studio. Rename, replace or remove them, or add new PNG/SVG designs; customers click one to place it on a garment.">
+          <div className="grid gap-4">
+            <div className="grid gap-3 sm:grid-cols-2">
+              {(s.home.sampleGraphics ?? []).map((graphic) => (
+                <div key={graphic.id} className="flex flex-col gap-2 rounded border border-ink/10 p-2">
+                  <div className="flex items-center gap-3">
+                    <img src={graphic.src} alt="" className="size-14 shrink-0 rounded bg-plaster object-contain p-1" />
+                    <Input value={graphic.name} onChange={(event) => updateGraphic(graphic.id, { name: event.target.value })} maxLength={60} aria-label={`Name for ${graphic.name || "sample graphic"}`} className="h-8 min-w-0 flex-1 text-[12px]" />
+                  </div>
+                  <div className="flex items-center justify-between gap-2">
+                    <span className="truncate text-[11px] text-muted-foreground">{graphic.src.startsWith("data:") ? "Uploaded in this browser" : "Ready to print"}</span>
+                    <div className="flex items-center gap-3">
+                      <label className="cursor-pointer text-[11px] text-muted-foreground hover:text-ink">
+                        Replace
+                        <input type="file" accept="image/png,image/jpeg,image/webp,image/svg+xml" className="sr-only" onChange={(event) => { const file = event.target.files?.[0]; event.target.value = ""; if (file) void replaceGraphic(graphic.id, file); }} />
+                      </label>
+                      <button type="button" onClick={() => removeGraphic(graphic.id)} className="text-[11px] text-muted-foreground hover:text-ink">Remove</button>
+                    </div>
+                  </div>
+                </div>
+              ))}
+              {(s.home.sampleGraphics ?? []).length === 0 && <p className="text-[13px] text-muted-foreground">No sample graphics yet.</p>}
+            </div>
+            <Field label="Graphic name" htmlFor="g-name" hint="Shown under the thumbnail in the studio." optional>
+              <Input id="g-name" value={graphicName} onChange={(event) => setGraphicName(event.target.value)} maxLength={60} placeholder="e.g. Accra sun" />
+            </Field>
+            <div className="flex flex-wrap items-center gap-3">
+              <Button onClick={() => graphicInput.current?.click()} loading={uploadingGraphic}>Add graphic</Button>
+              <input ref={graphicInput} type="file" accept="image/png,image/jpeg,image/webp,image/svg+xml" className="sr-only" onChange={(event) => { const file = event.target.files?.[0]; event.target.value = ""; if (file) void addGraphic(file); }} />
+              <span className="text-[12px] text-muted-foreground">PNG, JPG, WebP or SVG · max 8 MB</span>
+            </div>
+            <p className="text-[12px] text-muted-foreground">Add the graphic, then press “Save settings” to publish it to the studio.</p>
           </div>
         </Panel>
 

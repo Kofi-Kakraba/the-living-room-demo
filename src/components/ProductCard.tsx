@@ -3,6 +3,7 @@ import { useCatalog } from "@/catalog/CatalogProvider";
 import { colorwayOf, formatPrice, productPath } from "@/catalog/selectors";
 import type { Product } from "@/catalog/types";
 import { GarmentImage } from "./GarmentImage";
+import { SampleGraphicOverlay } from "./SampleGraphicOverlay";
 
 /** Product tile: the piece hangs on bone; hover turns it to show the back. */
 export function ProductCard({ product, colorwayId, size = "regular", className = "" }: { product: Product; colorwayId?: string; size?: "regular" | "feature"; className?: string }) {
@@ -14,7 +15,10 @@ export function ProductCard({ product, colorwayId, size = "regular", className =
         <div aria-hidden="true" className="absolute inset-x-0 bottom-0 h-[22%] bg-gradient-to-b from-transparent to-black/[0.045]" />
         <div className={`absolute inset-x-0 bottom-[4%] top-[7%] transition-transform duration-[1200ms] ease-(--ease-settle) group-hover:scale-[1.025] motion-reduce:transition-none`}>
           {/* Hover turns the piece to its back, when there is a back photograph. */}
-          <GarmentImage mediaId={colorway.media.front} alt={`${product.name} in ${colorway.name.toLowerCase()}`} className={`absolute inset-0 size-full drop-shadow-[0_18px_22px_rgb(40_30_20/0.16)] transition-opacity duration-500 motion-reduce:transition-none ${colorway.media.back ? "group-hover:opacity-0" : ""}`} />
+          <div className={`absolute inset-0 transition-opacity duration-500 motion-reduce:transition-none ${colorway.media.back ? "group-hover:opacity-0" : ""}`}>
+            <GarmentImage mediaId={colorway.media.front} alt={`${product.name} in ${colorway.name.toLowerCase()}`} className={`absolute inset-0 size-full drop-shadow-[0_18px_22px_rgb(40_30_20/0.16)] transition-opacity duration-500 motion-reduce:transition-none ${colorway.media.back ? "group-hover:opacity-0" : ""}`} />
+            <SampleGraphicOverlay product={product} />
+          </div>
           {colorway.media.back && <GarmentImage mediaId={colorway.media.back} decorative className="absolute inset-0 size-full opacity-0 drop-shadow-[0_18px_22px_rgb(40_30_20/0.16)] transition-opacity duration-500 group-hover:opacity-100 motion-reduce:transition-none" />}
         </div>
       </div>

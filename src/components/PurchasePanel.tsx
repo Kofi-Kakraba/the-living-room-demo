@@ -129,7 +129,7 @@ export function PurchasePanel({ product, colorwayId, onColorwayChange, onViewBag
                   className="peer sr-only"
                   aria-label={unavailable ? `${option}, sold out` : option}
                 />
-                <span className="tabular flex h-11 items-center justify-center border border-border text-[13px] transition-colors peer-checked:border-foreground peer-checked:bg-foreground peer-checked:text-background peer-focus-visible:outline peer-focus-visible:outline-[1.5px] peer-focus-visible:outline-offset-2 peer-focus-visible:outline-ring peer-disabled:text-muted-foreground/60 hover:border-foreground/60 peer-disabled:hover:border-border">
+                <span className="tabular flex h-11 items-center justify-center border border-border text-[13px] transition-colors peer-checked:border-accent peer-checked:bg-accent peer-checked:text-[#1a0f0a] peer-focus-visible:outline peer-focus-visible:outline-[1.5px] peer-focus-visible:outline-offset-2 peer-focus-visible:outline-ring peer-disabled:text-muted-foreground/60 hover:border-foreground/60 peer-disabled:hover:border-border">
                   {option}
                 </span>
                 {unavailable && <span aria-hidden="true" className="pointer-events-none absolute inset-x-2 top-1/2 h-px -rotate-[18deg] bg-muted-foreground/50" />}
@@ -147,7 +147,7 @@ export function PurchasePanel({ product, colorwayId, onColorwayChange, onViewBag
           type="button"
           onClick={add}
           disabled={soldOut || (variant !== undefined && remaining <= 0)}
-          className="group relative flex h-13 items-center justify-between overflow-hidden bg-foreground px-5 text-[13px] font-medium tracking-[0.06em] text-background transition-[background-color,opacity] hover:bg-foreground/90 disabled:cursor-not-allowed disabled:opacity-40"
+          className="group relative flex h-13 items-center justify-between overflow-hidden bg-accent px-5 text-[13px] font-medium tracking-[0.06em] text-[#1a0f0a] transition-[background-color,opacity] hover:bg-accent-strong disabled:cursor-not-allowed disabled:opacity-40"
         >
           <span>{soldOut ? "Sold out" : "Add to bag"}</span>
           <span className="tabular font-light">{formatPrice(catalog, product.price)}</span>

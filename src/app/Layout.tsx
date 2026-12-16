@@ -16,6 +16,11 @@ function useHashScroll() {
 
 export function Layout() {
   useHashScroll();
+  React.useEffect(() => {
+    const root = document.documentElement;
+    root.classList.add("theme-tool");
+    return () => root.classList.remove("theme-tool");
+  }, []);
   return (
     <>
       <a href="#main" className="label sr-only z-[70] bg-foreground px-4 py-3 text-background focus:not-sr-only focus:fixed focus:left-4 focus:top-4">

@@ -3,6 +3,7 @@ import { BrandMark } from "@/components/BrandMark";
 import { useDocumentTitle } from "@/lib/hooks";
 import DesignStudio, { type Garment } from "@/studio/design-studio";
 import "@/studio/studio.css";
+import "@/studio/studio-dark.css";
 
 /** Maps a catalogue product slug to the studio's garment model. */
 const PRODUCT_GARMENT: Record<string, Garment> = {
@@ -22,13 +23,13 @@ export default function StudioPage() {
   const product = params.get("product");
   const initialGarment = product ? PRODUCT_GARMENT[product] : undefined;
   return (
-    <main className="tlr-editor-page">
+    <main className="tlr-editor-page tlr-dark">
       <header className="editor-sitebar">
         <Link className="editor-brand" to="/" aria-label="The Living Room home">
           <BrandMark className="editor-brand-logo" />
           <span>
-            <strong>THE LIVING ROOM</strong>
-            <small>WEAR YOUR IDEA</small>
+            <strong>The Living <em>Room</em></strong>
+            <small>Wear your idea</small>
           </span>
         </Link>
         <div className="editor-sitebar-note">
@@ -36,7 +37,7 @@ export default function StudioPage() {
           <span className="editor-sitebar-separator">/</span> CREATE YOUR MOCKUP
         </div>
         <Link className="editor-help-link" to="/shop">
-          Back to store
+          Back to the store
         </Link>
       </header>
       <section className="editor-workspace" id="studio">
@@ -49,7 +50,7 @@ export default function StudioPage() {
           </div>
           <p>Choose a garment, add your artwork and create a mockup worth sharing.</p>
         </div>
-        <DesignStudio initialGarment={initialGarment} />
+        <DesignStudio initialGarment={initialGarment} initialProductSlug={product ?? undefined} />
         <p className="editor-workspace-footnote" id="studio-help">
           Your design stays in this session until you download it. Mockup previews are for
           visualisation; final print colours may vary.

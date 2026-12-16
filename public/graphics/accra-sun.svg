@@ -1,0 +1,10 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="400" height="400" viewBox="0 0 400 400">
+  <circle cx="200" cy="200" r="160" fill="#15110d"/>
+  <circle cx="200" cy="200" r="136" fill="none" stroke="#e08a5b" stroke-width="4"/>
+  <g stroke="#d8a24a" stroke-width="5" stroke-linecap="round">
+    <path d="M200 52v18M200 330v18M52 200h18M330 200h18M95 95l13 13M292 292l13 13M305 95l-13 13M108 292l-13 13"/>
+  </g>
+  <text x="200" y="190" text-anchor="middle" font-family="Georgia, 'Times New Roman', serif" font-size="58" letter-spacing="10" fill="#f7efe3">ACCRA</text>
+  <text x="200" y="228" text-anchor="middle" font-family="Arial, Helvetica, sans-serif" font-size="14" letter-spacing="4" fill="#e08a5b">PRINTED IN GHANA</text>
+  <path d="M200 250l10 18-10 18-10-18z" fill="#d8a24a"/>
+</svg>

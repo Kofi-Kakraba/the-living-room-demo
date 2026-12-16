@@ -40,7 +40,7 @@ function Frame({ round, onReset }: { round: number; onReset: () => void }) {
   return (
     <AdminDataProvider key={round}>
       <Shell
-        email="demo@stillform.example"
+        email="demo@thelivingroom.example"
         account={
           <button type="button" onClick={reset} className="self-start text-ink/70 hover:text-ink">
             Reset demo

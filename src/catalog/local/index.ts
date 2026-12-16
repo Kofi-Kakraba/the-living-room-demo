@@ -1,6 +1,7 @@
 import type { Catalog, Category, Collection, Lookbook, StoreSettings } from "../types";
 import { media } from "./media";
 import { products } from "./products";
+import { sampleGraphics } from "./sample-graphics";
 
 const categories: Category[] = [
   { id: "tops", label: "Tops" },
@@ -194,6 +195,7 @@ const settings: StoreSettings = {
     featuredCollectionId: "collection-01",
     featuredProductIds: ["lambswool-cardigan", "mariner-long-sleeve", "oxford-shirt", "fleece-hoodie"],
     lookbookId: "lookbook-01",
+    sampleGraphics,
   },
   footer: {
     note: "A preview of The Living Room storefront and design studio.",

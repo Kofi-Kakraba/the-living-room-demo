@@ -1,0 +1,19 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="400" height="400" viewBox="0 0 400 400">
+  <circle cx="200" cy="140" r="78" fill="#e08a5b"/>
+  <g fill="none" stroke="#f7efe3" stroke-width="7" stroke-linecap="round">
+    <path d="M200 340V120"/>
+    <path d="M200 190q-60-30-96-8"/>
+    <path d="M200 190q60-30 96-8"/>
+    <path d="M200 240q-52-18-84 8"/>
+    <path d="M200 240q52-18 84 8"/>
+    <path d="M200 290q-44-8-66 18"/>
+    <path d="M200 290q44-8 66 18"/>
+  </g>
+  <g fill="none" stroke="#d8a24a" stroke-width="5" stroke-linecap="round">
+    <path d="M104 182q30 10 44 34"/>
+    <path d="M296 182q-30 10-44 34"/>
+    <path d="M116 248q26 8 40 26"/>
+    <path d="M284 248q-26 8-40 26"/>
+  </g>
+  <text x="200" y="380" text-anchor="middle" font-family="Arial, Helvetica, sans-serif" font-size="12" letter-spacing="4" fill="#f7efe3" stroke="#15110d" stroke-width="3" paint-order="stroke">ACCRA · GHANA</text>
+</svg>

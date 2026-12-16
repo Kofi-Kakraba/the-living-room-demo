@@ -24,7 +24,7 @@ export default function ShopPage() {
       <div className="flex flex-col gap-10 border-b border-border pb-8 md:flex-row md:items-end md:justify-between">
         <div className="flex flex-col gap-4">
           <p className="label text-muted-foreground">{catalog.settings.rail.eyebrow}</p>
-          <h1 className="type-wide text-[clamp(2.5rem,5vw,4.5rem)] font-extralight leading-none tracking-[-0.02em]">{current ? current.label : "All pieces"}</h1>
+          <h1 className="font-display text-[clamp(2.5rem,5vw,4.5rem)] font-semibold leading-none tracking-[-0.02em]">{current ? current.label : "All pieces"}</h1>
         </div>
         <nav aria-label="Filter by category" className="-mx-1 flex flex-wrap gap-x-6 gap-y-2">
           {filters.map((filter) => (

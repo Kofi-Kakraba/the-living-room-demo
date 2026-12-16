@@ -1,0 +1,6 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="400" height="400" viewBox="0 0 400 400">
+  <circle cx="200" cy="200" r="160" fill="#15110d"/>
+  <path d="M200 300s-90-54-90-112a52 52 0 0 1 90-34 52 52 0 0 1 90 34c0 58-90 112-90 112z" fill="#e08a5b"/>
+  <path d="M200 150v54M178 177h44" stroke="#f7efe3" stroke-width="7" stroke-linecap="round"/>
+  <text x="200" y="342" text-anchor="middle" font-family="Arial Black, Arial, sans-serif" font-size="16" letter-spacing="2" fill="#f7efe3">JESUS LOVES YOU</text>
+</svg>

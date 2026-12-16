@@ -986,7 +986,7 @@ export function ClothingRailHero({
       {header ?? ((eyebrow || heading) && (
         <header className="relative z-10 flex flex-col items-center gap-3 px-6 pt-8 text-center">
           {eyebrow && <p className="label text-muted-foreground">{eyebrow}</p>}
-          {heading && <h2 className="type-wide text-balance text-2xl font-light tracking-[-0.01em] sm:text-[2rem]">{heading}</h2>}
+          {heading && <h2 className="font-display text-balance text-2xl font-light tracking-[-0.01em] sm:text-[2rem]">{heading}</h2>}
         </header>
       ))}
 
